@@ -1,5 +1,6 @@
 package com.example.peerai;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.intellij.openapi.editor.Editor;
 import com.intellij.openapi.fileEditor.FileEditorManager;
 import com.intellij.openapi.project.Project;
@@ -7,15 +8,21 @@ import com.intellij.openapi.project.Project;
 
 public class TutorService {
 
-    public String answer(String question, String code){
+    private final AiClient aiClient = new AiClient();
+
+    public String answer(String question, String code) throws JsonProcessingException {
 
         if (question.isBlank())
         {
             return "Please enter question";
         }
 
+        try {
+            return aiClient.buildRequestBody(question, code);
+        } catch (JsonProcessingException e) {
+            return "Could not process request";
+        }
 
-        return "You asked: " + question + " Theres " + code.length() + " Characters";
 
     }
 

@@ -1,5 +1,6 @@
 package com.example.peerai;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.intellij.openapi.editor.Editor;
 import com.intellij.openapi.fileEditor.FileEditorManager;
 import com.intellij.openapi.project.Project;
@@ -47,6 +48,7 @@ public class PeeraiToolWindowFactory implements ToolWindowFactory {
         toolWindow.getContentManager().addContent(content);
 
         TutorService tutorService = new TutorService();
+        AiClient aiClient = new AiClient();
 
         askButton.addActionListener(event ->
         {
@@ -60,9 +62,14 @@ public class PeeraiToolWindowFactory implements ToolWindowFactory {
             }
             String question = questionField.getText();
             String code = editor.getDocument().getText();
-            String response = tutorService.answer(question, code);
+            String response = null;
+            try {
+                response = tutorService.answer(question, code);
+            } catch (JsonProcessingException e) {
+                throw new RuntimeException(e);
+            }
 
-              responseArea.setText(response);
+            responseArea.setText(response);
 
         });
 
